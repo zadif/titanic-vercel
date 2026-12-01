@@ -98,79 +98,34 @@
 
             </form>
 
-            {% if prediction is defined and prediction is not none %}
-                <div class="result {{ 'survived' if prediction == 1 else 'not-survived' }}">
-                    <h3>Prediction Result</h3>
+           {% if prediction is defined and prediction is not none %}
 
-                    {% if prediction == 1 %}
-                        <h2>Survived</h2>
-                        <p>The model predicts that this passenger would survive.</p>
-                    {% else %}
-                        <h2>Did Not Survive</h2>
-                        <p>The model predicts that this passenger would not survive.</p>
-                    {% endif %}
-                </div>
-            {% endif %}
+    {% if prediction == 1 %}
 
-        </section>
+        <div class="result survived">
+            <h3>Prediction Result</h3>
+            <h2>✓ SURVIVED</h2>
+            <p>The passenger is predicted to survive.</p>
+        </div>
 
-        <section class="about">
-            <h2>About the Project</h2>
-            <p>
-                This project uses machine learning to predict passenger
-                survival based on historical Titanic passenger data,
-                including age, gender, ticket class and family information.
-            </p>
-        </section>
+    {% else %}
 
-        <section class="resources">
+        <div class="result not-survived">
+            <h3>Prediction Result</h3>
+            <h2>✗ NOT SURVIVED</h2>
+            <p>The passenger is predicted not to survive.</p>
+        </div>
 
-            <h2>Project Resources</h2>
+    {% endif %}
 
-            <div class="resource-grid">
+{% endif %}
 
-                <a class="resource-card"
-                   href="https://www.kaggle.com/competitions/titanic/data"
-                   target="_blank">
-                    <span>📊</span>
-                    <h3>Dataset</h3>
-                    <p>Explore the Titanic dataset.</p>
-                </a>
-
-                <a class="resource-card"
-                   href="https://github.com/zadif/titanic"
-                   target="_blank">
-                    <span>💻</span>
-                    <h3>Source Code</h3>
-                    <p>View the GitHub repository.</p>
-                </a>
-
-                <a class="resource-card" href="/static/model.pkl" download>
-                    <span>🧠</span>
-                    <h3>Model Weights</h3>
-                    <p>Download the trained model.</p>
-                </a>
-
-                <a class="resource-card" href="/static/report.pdf">
-                    <span>📄</span>
-                    <h3>Project Report</h3>
-                    <p>Read the complete documentation.</p>
-                </a>
-
-                <a class="resource-card" href="/static/presentation.pptx">
-                    <span>📑</span>
-                    <h3>Presentation</h3>
-                    <p>Download the project slides.</p>
-                </a>
-
-                <!-- Replace # with your actual YouTube video URL -->
-                <a class="resource-card" href="#">
-                    <span>🎬</span>
-                    <h3>YouTube Video</h3>
-                    <p>Watch the project explanation.</p>
-                </a>
-
-            </div>
+{% if error is defined %}
+    <div class="result not-survived">
+        <h3>Prediction Error</h3>
+        <p>{{ error }}</p>
+    </div>
+{% endif %}
 
         </section>
 
