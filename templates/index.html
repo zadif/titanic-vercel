@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titanic Survival Prediction</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <header>
+        <nav class="container">
+            <h2>Titanic<span>AI</span></h2>
+            <a href="https://github.com/zadif/titanic" target="_blank">
+                GitHub ↗
+            </a>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <span class="tag">Machine Learning Project</span>
+            <h1>Titanic Survival Prediction</h1>
+            <p>
+                Enter a passenger's information to predict whether
+                they would have survived the Titanic disaster.
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>Passenger Information</h2>
+            <p class="subtitle">Enter the details below to generate a prediction.</p>
+
+            <form action="/predict" method="POST">
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label for="pclass">Passenger Class</label>
+                        <select id="pclass" name="pclass" required>
+                            <option value="1">First Class</option>
+                            <option value="2">Second Class</option>
+                            <option value="3">Third Class</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="sex">Gender</label>
+                        <select id="sex" name="sex" required>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" name="age"
+                               min="0" max="100" step="0.1"
+                               placeholder="e.g. 25" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="fare">Ticket Fare (£)</label>
+                        <input type="number" id="fare" name="fare"
+                               min="0" step="0.01"
+                               placeholder="e.g. 32.50" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="sibsp">Siblings / Spouses</label>
+                        <input type="number" id="sibsp" name="sibsp"
+                               min="0" value="0" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="parch">Parents / Children</label>
+                        <input type="number" id="parch" name="parch"
+                               min="0" value="0" required>
+                    </div>
+
+                    <div class="field full-width">
+                        <label for="embarked">Port of Embarkation</label>
+                        <select id="embarked" name="embarked" required>
+                            <option value="S">Southampton</option>
+                            <option value="C">Cherbourg</option>
+                            <option value="Q">Queenstown</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="predict-btn">
+                    Predict Survival
+                </button>
+
+            </form>
+
+            {% if prediction is defined and prediction is not none %}
+                <div class="result {{ 'survived' if prediction == 1 else 'not-survived' }}">
+                    <h3>Prediction Result</h3>
+
+                    {% if prediction == 1 %}
+                        <h2>Survived</h2>
+                        <p>The model predicts that this passenger would survive.</p>
+                    {% else %}
+                        <h2>Did Not Survive</h2>
+                        <p>The model predicts that this passenger would not survive.</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+        </section>
+
+        <section class="about">
+            <h2>About the Project</h2>
+            <p>
+                This project uses machine learning to predict passenger
+                survival based on historical Titanic passenger data,
+                including age, gender, ticket class and family information.
+            </p>
+        </section>
+
+        <section class="resources">
+
+            <h2>Project Resources</h2>
+
+            <div class="resource-grid">
+
+                <a class="resource-card"
+                   href="https://www.kaggle.com/competitions/titanic/data"
+                   target="_blank">
+                    <span>📊</span>
+                    <h3>Dataset</h3>
+                    <p>Explore the Titanic dataset.</p>
+                </a>
+
+                <a class="resource-card"
+                   href="https://github.com/zadif/titanic"
+                   target="_blank">
+                    <span>💻</span>
+                    <h3>Source Code</h3>
+                    <p>View the GitHub repository.</p>
+                </a>
+
+                <a class="resource-card" href="/static/model.pkl" download>
+                    <span>🧠</span>
+                    <h3>Model Weights</h3>
+                    <p>Download the trained model.</p>
+                </a>
+
+                <a class="resource-card" href="/static/report.pdf">
+                    <span>📄</span>
+                    <h3>Project Report</h3>
+                    <p>Read the complete documentation.</p>
+                </a>
+
+                <a class="resource-card" href="/static/presentation.pptx">
+                    <span>📑</span>
+                    <h3>Presentation</h3>
+                    <p>Download the project slides.</p>
+                </a>
+
+                <!-- Replace # with your actual YouTube video URL -->
+                <a class="resource-card" href="#">
+                    <span>🎬</span>
+                    <h3>YouTube Video</h3>
+                    <p>Watch the project explanation.</p>
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Titanic Survival Prediction | Semester Project</p>
+    </footer>
+
+</body>
+</html>
