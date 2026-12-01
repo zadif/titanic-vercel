@@ -86,16 +86,20 @@ def home():
 @app.route("/predict", methods=["POST"])
 def predict():
 
-    pclass = request.form["pclass"]
-    gender = request.form["sex"]
-    sibling = request.form["sibsp"]
-    embarked = request.form["embarked"]
-
     try:
+        pclass = request.form["pclass"]
+        gender = request.form["sex"]
+        sibling = request.form["sibsp"]
+        embarked = request.form["embarked"]
 
-        prediction, encoded = predict_survival(
-            pclass, gender, sibling, embarked
-        )
+        encoded = pd.DataFrame({
+            "PClass": encoders["PClass"].transform([pclass]),
+            "Gender": encoders["Gender"].transform([gender]),
+            "Sibling": encoders["Sibling"].transform([sibling]),
+            "Embarked": encoders["Embarked"].transform([embarked])
+        })
+
+        prediction = int(model.predict(encoded)[0])
 
         return render_template(
             "index.html",
@@ -104,15 +108,16 @@ def predict():
             selected=request.form
         )
 
-    except ValueError:
+    except Exception as e:
+
+        app.logger.exception("Prediction failed")
 
         return render_template(
             "index.html",
             prediction=None,
-            error="Invalid passenger details."
-        ), 400
-
-
+            error="Prediction failed. Check the server logs.",
+            selected=request.form
+        ), 500
 # JSON prediction API
 @app.route("/api/predict", methods=["POST"])
 def api_predict():
