@@ -48,15 +48,72 @@ def build_label_encoders():
 
 encoders = build_label_encoders()
 
+PCLASS_ALIASES = {
+    "1": "First",
+    "1st": "First",
+    "first": "First",
+    "first class": "First",
+    "2": "Second",
+    "2nd": "Second",
+    "second": "Second",
+    "second class": "Second",
+    "3": "Third",
+    "3rd": "Third",
+    "third": "Third",
+    "third class": "Third",
+}
+
+GENDER_ALIASES = {
+    "m": "Male",
+    "male": "Male",
+    "f": "Female",
+    "female": "Female",
+}
+
+SIBLING_ALIASES = {
+    "0": "Zero",
+    "zero": "Zero",
+    "none": "Zero",
+    "1": "One",
+    "one": "One",
+    "2": "Two",
+    "two": "Two",
+    "3": "Three",
+    "three": "Three",
+}
+
+EMBARKED_ALIASES = {
+    "s": "Southampton",
+    "southampton": "Southampton",
+    "c": "Cherbourg",
+    "cherbourg": "Cherbourg",
+    "q": "Queenstown",
+    "queenstown": "Queenstown",
+}
+
+
+def normalize_input(value, aliases, field_name):
+    if value is None:
+        raise ValueError(f"Missing value for {field_name}")
+    normalized = aliases.get(str(value).strip().lower())
+    if normalized is None:
+        raise ValueError(f"Invalid value for {field_name}: {value!r}")
+    return normalized
+
 
 # Prediction function
 def predict_survival(pclass, gender, sibling, embarked):
 
+    clean_pclass = normalize_input(pclass, PCLASS_ALIASES, "PClass")
+    clean_gender = normalize_input(gender, GENDER_ALIASES, "Gender")
+    clean_sibling = normalize_input(sibling, SIBLING_ALIASES, "Sibling")
+    clean_embarked = normalize_input(embarked, EMBARKED_ALIASES, "Embarked")
+
     user_input = pd.DataFrame({
-        "PClass": [pclass],
-        "Gender": [gender],
-        "Sibling": [sibling],
-        "Embarked": [embarked]
+        "PClass": [clean_pclass],
+        "Gender": [clean_gender],
+        "Sibling": [clean_sibling],
+        "Embarked": [clean_embarked]
     })
 
     encoded = pd.DataFrame({
@@ -78,7 +135,8 @@ def home():
     return render_template(
         "index.html",
         prediction=None,
-        encoded=None
+        encoded=None,
+        selected={}
     )
 
 
@@ -92,14 +150,9 @@ def predict():
         sibling = request.form["sibsp"]
         embarked = request.form["embarked"]
 
-        encoded = pd.DataFrame({
-            "PClass": encoders["PClass"].transform([pclass]),
-            "Gender": encoders["Gender"].transform([gender]),
-            "Sibling": encoders["Sibling"].transform([sibling]),
-            "Embarked": encoders["Embarked"].transform([embarked])
-        })
-
-        prediction = int(model.predict(encoded)[0])
+        prediction, encoded = predict_survival(
+            pclass, gender, sibling, embarked
+        )
 
         return render_template(
             "index.html",
@@ -108,7 +161,16 @@ def predict():
             selected=request.form
         )
 
-    except Exception as e:
+    except (KeyError, ValueError):
+
+        return render_template(
+            "index.html",
+            prediction=None,
+            error="Invalid or missing passenger details. Please select valid options for all 4 fields.",
+            selected=request.form
+        ), 400
+
+    except Exception:
 
         app.logger.exception("Prediction failed")
 

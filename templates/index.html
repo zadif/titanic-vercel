@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Titanic Survival Prediction</title>
-    <link rel="stylesheet" href="/style.css?v=2">
+    <link rel="stylesheet" href="/style.css?v=3">
 </head>
 
 <body>
@@ -13,7 +12,7 @@
     <header>
         <nav class="container">
             <h2>Titanic<span>AI</span></h2>
-            <a href="https://github.com/zadif/titanic" target="_blank">
+            <a href="https://github.com/zadif/titanic-vercel" target="_blank" rel="noopener noreferrer">
                 GitHub ↗
             </a>
         </nav>
@@ -25,14 +24,20 @@
             <span class="tag">Machine Learning Project</span>
             <h1>Titanic Survival Prediction</h1>
             <p>
-                Enter a passenger's information to predict whether
-                they would have survived the Titanic disaster.
+                Select a passenger's class, gender, siblings/spouses count, and embarkation port
+                to predict whether they would have survived the Titanic disaster.
             </p>
         </section>
 
         <section class="card">
             <h2>Passenger Information</h2>
-            <p class="subtitle">Enter the details below to generate a prediction.</p>
+            <p class="subtitle">Choose the 4 passenger details below to generate a prediction.</p>
+
+            {% set sel = selected or {} %}
+            {% set sel_pclass = sel.get('pclass', 'First') %}
+            {% set sel_sex = sel.get('sex', 'Male') %}
+            {% set sel_sibsp = sel.get('sibsp', 'Zero') %}
+            {% set sel_embarked = sel.get('embarked', 'Southampton') %}
 
             <form action="/predict" method="POST">
 
@@ -41,52 +46,36 @@
                     <div class="field">
                         <label for="pclass">Passenger Class</label>
                         <select id="pclass" name="pclass" required>
-                            <option value="1">First Class</option>
-                            <option value="2">Second Class</option>
-                            <option value="3">Third Class</option>
+                            <option value="First" {{ 'selected' if sel_pclass in ['First', '1'] }}>First Class</option>
+                            <option value="Second" {{ 'selected' if sel_pclass in ['Second', '2'] }}>Second Class</option>
+                            <option value="Third" {{ 'selected' if sel_pclass in ['Third', '3'] }}>Third Class</option>
                         </select>
                     </div>
 
                     <div class="field">
                         <label for="sex">Gender</label>
                         <select id="sex" name="sex" required>
-                            <option value="male">Male</option>
-                            <option value="female">Female</option>
+                            <option value="Male" {{ 'selected' if sel_sex in ['Male', 'male'] }}>Male</option>
+                            <option value="Female" {{ 'selected' if sel_sex in ['Female', 'female'] }}>Female</option>
                         </select>
                     </div>
 
                     <div class="field">
-                        <label for="age">Age</label>
-                        <input type="number" id="age" name="age"
-                               min="0" max="100" step="0.1"
-                               placeholder="e.g. 25" required>
-                    </div>
-
-                    <div class="field">
-                        <label for="fare">Ticket Fare (£)</label>
-                        <input type="number" id="fare" name="fare"
-                               min="0" step="0.01"
-                               placeholder="e.g. 32.50" required>
-                    </div>
-
-                    <div class="field">
                         <label for="sibsp">Siblings / Spouses</label>
-                        <input type="number" id="sibsp" name="sibsp"
-                               min="0" value="0" required>
+                        <select id="sibsp" name="sibsp" required>
+                            <option value="Zero" {{ 'selected' if sel_sibsp in ['Zero', '0'] }}>0 (None)</option>
+                            <option value="One" {{ 'selected' if sel_sibsp in ['One', '1'] }}>1</option>
+                            <option value="Two" {{ 'selected' if sel_sibsp in ['Two', '2'] }}>2</option>
+                            <option value="Three" {{ 'selected' if sel_sibsp in ['Three', '3'] }}>3</option>
+                        </select>
                     </div>
 
                     <div class="field">
-                        <label for="parch">Parents / Children</label>
-                        <input type="number" id="parch" name="parch"
-                               min="0" value="0" required>
-                    </div>
-
-                    <div class="field full-width">
                         <label for="embarked">Port of Embarkation</label>
                         <select id="embarked" name="embarked" required>
-                            <option value="S">Southampton</option>
-                            <option value="C">Cherbourg</option>
-                            <option value="Q">Queenstown</option>
+                            <option value="Southampton" {{ 'selected' if sel_embarked in ['Southampton', 'S'] }}>Southampton</option>
+                            <option value="Cherbourg" {{ 'selected' if sel_embarked in ['Cherbourg', 'C'] }}>Cherbourg</option>
+                            <option value="Queenstown" {{ 'selected' if sel_embarked in ['Queenstown', 'Q'] }}>Queenstown</option>
                         </select>
                     </div>
 
@@ -98,34 +87,28 @@
 
             </form>
 
-           {% if prediction is defined and prediction is not none %}
+            {% if prediction is defined and prediction is not none %}
+                {% if prediction == 1 %}
+                    <div class="result survived" role="status" aria-live="polite">
+                        <h3>Prediction Result</h3>
+                        <h2>✓ SURVIVED</h2>
+                        <p>The passenger is predicted to survive.</p>
+                    </div>
+                {% else %}
+                    <div class="result not-survived" role="status" aria-live="polite">
+                        <h3>Prediction Result</h3>
+                        <h2>✗ NOT SURVIVED</h2>
+                        <p>The passenger is predicted not to survive.</p>
+                    </div>
+                {% endif %}
+            {% endif %}
 
-    {% if prediction == 1 %}
-
-        <div class="result survived">
-            <h3>Prediction Result</h3>
-            <h2>✓ SURVIVED</h2>
-            <p>The passenger is predicted to survive.</p>
-        </div>
-
-    {% else %}
-
-        <div class="result not-survived">
-            <h3>Prediction Result</h3>
-            <h2>✗ NOT SURVIVED</h2>
-            <p>The passenger is predicted not to survive.</p>
-        </div>
-
-    {% endif %}
-
-{% endif %}
-
-{% if error is defined %}
-    <div class="result not-survived">
-        <h3>Prediction Error</h3>
-        <p>{{ error }}</p>
-    </div>
-{% endif %}
+            {% if error is defined and error %}
+                <div class="result not-survived" role="alert" aria-live="assertive">
+                    <h3>Prediction Error</h3>
+                    <p>{{ error }}</p>
+                </div>
+            {% endif %}
 
         </section>
 
