@@ -4,34 +4,66 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Titanic Survival Prediction</title>
-    <link rel="stylesheet" href="/style.css?v=3">
+    <link rel="stylesheet" href="/style.css?v=4">
 </head>
 
 <body>
 
     <header>
         <nav class="container">
-            <h2>Titanic<span>AI</span></h2>
-            <a href="https://github.com/zadif/titanic-vercel" target="_blank" rel="noopener noreferrer">
-                GitHub ↗
-            </a>
+            <a href="/" class="brand">Titanic<span>AI</span></a>
+            <div class="nav-links">
+                <a href="#predictor">Predictor</a>
+                <a href="#details">Dataset &amp; Code</a>
+                <a href="#resources">Resources</a>
+                <a href="https://github.com/zadif/titanic-vercel" target="_blank" rel="noopener noreferrer" class="nav-cta">
+                    GitHub ↗
+                </a>
+            </div>
         </nav>
     </header>
 
     <main class="container">
 
         <section class="hero">
-            <span class="tag">Machine Learning Project</span>
+            <span class="tag">Machine Learning &amp; Cloud Deployment</span>
             <h1>Titanic Survival Prediction</h1>
             <p>
-                Select a passenger's class, gender, siblings/spouses count, and embarkation port
-                to predict whether they would have survived the Titanic disaster.
+                Predict passenger survival using a Support Vector Classifier (SVC) trained on
+                Passenger Class, Gender, Siblings/Spouses, and Port of Embarkation.
             </p>
+            <div class="hero-actions">
+                <a href="https://github.com/zadif/titanic-vercel/blob/main/report.docx" target="_blank" rel="noopener noreferrer" class="pill-link">
+                    Project Report (.docx) ↗
+                </a>
+                <a href="https://github.com/zadif/titanic-vercel/blob/main/slides.pptx" target="_blank" rel="noopener noreferrer" class="pill-link">
+                    Presentation (.pptx) ↗
+                </a>
+                <a href="https://github.com/zadif/titanic-vercel/blob/main/notebook.ipynb" target="_blank" rel="noopener noreferrer" class="pill-link">
+                    Notebook (.ipynb) ↗
+                </a>
+                <a href="https://www.kaggle.com/datasets/yasserh/titanic-dataset" target="_blank" rel="noopener noreferrer" class="pill-link">
+                    Kaggle Dataset ↗
+                </a>
+            </div>
         </section>
 
-        <section class="card">
-            <h2>Passenger Information</h2>
-            <p class="subtitle">Choose the 4 passenger details below to generate a prediction.</p>
+        <section id="predictor" class="card">
+            <h2>Model Prediction &amp; Live Demo</h2>
+            <p class="subtitle">Choose the 4 passenger details below—or click a quick preset—to run live inference.</p>
+
+            <div class="demo-presets" aria-label="Quick demo presets">
+                <span class="preset-label">Quick Demo:</span>
+                <button type="button" class="preset-btn" onclick="runDemo('First', 'Female', 'Zero', 'Southampton')">
+                    1st Class · Female
+                </button>
+                <button type="button" class="preset-btn" onclick="runDemo('Third', 'Male', 'Zero', 'Southampton')">
+                    3rd Class · Male
+                </button>
+                <button type="button" class="preset-btn" onclick="runDemo('Second', 'Female', 'One', 'Cherbourg')">
+                    2nd Class · Female · 1 Sibling
+                </button>
+            </div>
 
             {% set sel = selected or {} %}
             {% set sel_pclass = sel.get('pclass', 'First') %}
@@ -39,7 +71,7 @@
             {% set sel_sibsp = sel.get('sibsp', 'Zero') %}
             {% set sel_embarked = sel.get('embarked', 'Southampton') %}
 
-            <form action="/predict" method="POST">
+            <form id="predict-form" action="/predict#predictor" method="POST">
 
                 <div class="form-grid">
 
@@ -92,13 +124,29 @@
                     <div class="result survived" role="status" aria-live="polite">
                         <h3>Prediction Result</h3>
                         <h2>✓ SURVIVED</h2>
-                        <p>The passenger is predicted to survive.</p>
+                        <p>The SVC model predicts this passenger would survive.</p>
+                        {% if encoded %}
+                            <div class="encoded-vector">
+                                Encoded Vector → PClass: <code>{{ encoded['PClass'] }}</code> ·
+                                Gender: <code>{{ encoded['Gender'] }}</code> ·
+                                Sibling: <code>{{ encoded['Sibling'] }}</code> ·
+                                Embarked: <code>{{ encoded['Embarked'] }}</code>
+                            </div>
+                        {% endif %}
                     </div>
                 {% else %}
                     <div class="result not-survived" role="status" aria-live="polite">
                         <h3>Prediction Result</h3>
                         <h2>✗ NOT SURVIVED</h2>
-                        <p>The passenger is predicted not to survive.</p>
+                        <p>The SVC model predicts this passenger would not survive.</p>
+                        {% if encoded %}
+                            <div class="encoded-vector">
+                                Encoded Vector → PClass: <code>{{ encoded['PClass'] }}</code> ·
+                                Gender: <code>{{ encoded['Gender'] }}</code> ·
+                                Sibling: <code>{{ encoded['Sibling'] }}</code> ·
+                                Embarked: <code>{{ encoded['Embarked'] }}</code>
+                            </div>
+                        {% endif %}
                     </div>
                 {% endif %}
             {% endif %}
@@ -112,11 +160,132 @@
 
         </section>
 
+        <section id="details" class="section-block">
+            <div class="section-header">
+                <h2>Dataset &amp; Code Details</h2>
+                <p>How the model was trained, evaluated, and deployed to Vercel.</p>
+            </div>
+
+            <div class="details-grid">
+                <article class="detail-card">
+                    <h3>Dataset &amp; Features</h3>
+                    <p>
+                        Derived from the <a href="https://www.kaggle.com/datasets/yasserh/titanic-dataset" target="_blank" rel="noopener noreferrer">Kaggle Titanic Dataset</a>
+                        and stored as <a href="https://github.com/zadif/titanic-vercel/blob/main/sample-data.csv" target="_blank" rel="noopener noreferrer"><code>sample-data.csv</code></a>.
+                    </p>
+                    <ul>
+                        <li><strong>100 records</strong>, <strong>0 missing values</strong>, balanced <strong>50 Yes / 50 No</strong>.</li>
+                        <li><strong>4 features:</strong> <code>PClass</code>, <code>Gender</code>, <code>Sibling</code>, <code>Embarked</code>.</li>
+                        <li>Survival rates: Female <strong>78.6%</strong> vs. Male <strong>29.3%</strong>; 1st Class <strong>65.0%</strong>.</li>
+                    </ul>
+                </article>
+
+                <article class="detail-card">
+                    <h3>Model &amp; Performance</h3>
+                    <p>
+                        Trained in <a href="https://github.com/zadif/titanic-vercel/blob/main/notebook.ipynb" target="_blank" rel="noopener noreferrer"><code>notebook.ipynb</code></a>
+                        using alphabetical <code>LabelEncoder</code> and <code>svm.SVC(kernel='rbf', gamma='auto')</code>.
+                    </p>
+                    <ul>
+                        <li><strong>80/20 split</strong> (80 train / 20 test) with <strong>67 support vectors</strong>.</li>
+                        <li><strong>80.0% Test Accuracy</strong>, <strong>0.79 Macro F1</strong>.</li>
+                        <li><strong>1.00 Survived Precision</strong> (TN=10, FP=0, FN=4, TP=6).</li>
+                    </ul>
+                </article>
+
+                <article class="detail-card">
+                    <h3>Architecture &amp; API</h3>
+                    <p>
+                        Served via Flask (<a href="https://github.com/zadif/titanic-vercel/blob/main/app.py" target="_blank" rel="noopener noreferrer"><code>app.py</code></a>)
+                        loading <code>svc_trained_model.pkl</code> on Python 3.11 + Vercel.
+                    </p>
+                    <ul>
+                        <li><code>POST /predict</code> — Form handler with input normalization.</li>
+                        <li><code>POST /api/predict</code> — JSON endpoint returning prediction &amp; vector.</li>
+                        <li><a href="/download/model"><code>GET /download/model</code></a> — Download trained <code>.pkl</code> artifact.</li>
+                    </ul>
+                </article>
+            </div>
+
+            <div class="code-card">
+                <div class="code-card-header">
+                    <span>Inference &amp; REST API Example</span>
+                    <a href="https://github.com/zadif/titanic-vercel/blob/main/app.py" target="_blank" rel="noopener noreferrer">View <code>app.py</code> on GitHub ↗</a>
+                </div>
+<pre><code>curl -X POST https://&lt;your-vercel-app&gt;/api/predict \
+  -H "Content-Type: application/json" \
+  -d '{"PClass": "First", "Gender": "Female", "Sibling": "Zero", "Embarked": "Southampton"}'
+
+# Response: {"prediction": 1, "result": "Survived", "encoded_features": {"PClass": 0, "Gender": 0, "Sibling": 3, "Embarked": 2}}</code></pre>
+            </div>
+        </section>
+
+        <section id="resources" class="section-block">
+            <div class="section-header">
+                <h2>Project Resources</h2>
+                <p>Direct links to the dataset, report, presentation slides, training notebook, and source code.</p>
+            </div>
+
+            <div class="resource-grid">
+                <a class="resource-card" href="https://github.com/zadif/titanic-vercel/blob/main/report.docx" target="_blank" rel="noopener noreferrer">
+                    <span class="resource-icon">📄</span>
+                    <h3>Project Report</h3>
+                    <p>Read or download <code>report.docx</code> directly on GitHub.</p>
+                </a>
+
+                <a class="resource-card" href="https://github.com/zadif/titanic-vercel/blob/main/slides.pptx" target="_blank" rel="noopener noreferrer">
+                    <span class="resource-icon">📑</span>
+                    <h3>Presentation Slides</h3>
+                    <p>Open <code>slides.pptx</code> (10-slide deck) directly on GitHub.</p>
+                </a>
+
+                <a class="resource-card" href="https://github.com/zadif/titanic-vercel/blob/main/notebook.ipynb" target="_blank" rel="noopener noreferrer">
+                    <span class="resource-icon">📓</span>
+                    <h3>Training Notebook</h3>
+                    <p>Inspect <code>notebook.ipynb</code> with full code, metrics, and charts.</p>
+                </a>
+
+                <a class="resource-card" href="https://www.kaggle.com/datasets/yasserh/titanic-dataset" target="_blank" rel="noopener noreferrer">
+                    <span class="resource-icon">📊</span>
+                    <h3>Titanic Dataset</h3>
+                    <p>Explore the source Kaggle Titanic dataset used for this project.</p>
+                </a>
+
+                <a class="resource-card" href="https://github.com/zadif/titanic-vercel" target="_blank" rel="noopener noreferrer">
+                    <span class="resource-icon">💻</span>
+                    <h3>GitHub Repository</h3>
+                    <p>Browse the complete <code>zadif/titanic-vercel</code> codebase.</p>
+                </a>
+
+                <a class="resource-card" href="/download/model">
+                    <span class="resource-icon">🧠</span>
+                    <h3>Trained Model (.pkl)</h3>
+                    <p>Download <code>svc_trained_model.pkl</code> directly from this server.</p>
+                </a>
+            </div>
+        </section>
+
     </main>
 
     <footer>
-        <p>Titanic Survival Prediction | Semester Project</p>
+        <p>
+            Titanic Survival Prediction |
+            <a href="https://github.com/zadif/titanic-vercel" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+            <a href="https://github.com/zadif/titanic-vercel/blob/main/report.docx" target="_blank" rel="noopener noreferrer">Report</a> ·
+            <a href="https://github.com/zadif/titanic-vercel/blob/main/slides.pptx" target="_blank" rel="noopener noreferrer">Slides</a> ·
+            <a href="https://github.com/zadif/titanic-vercel/blob/main/notebook.ipynb" target="_blank" rel="noopener noreferrer">Notebook</a>
+        </p>
     </footer>
+
+    <script>
+        function runDemo(pclass, sex, sibsp, embarked) {
+            document.getElementById("pclass").value = pclass;
+            document.getElementById("sex").value = sex;
+            document.getElementById("sibsp").value = sibsp;
+            document.getElementById("embarked").value = embarked;
+            document.getElementById("predict-form").submit();
+        }
+    </script>
 
 </body>
 </html>
