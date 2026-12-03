@@ -17,9 +17,12 @@ BASE_DIR = Path(__file__).resolve().parent
 
 # Load trained model
 MODEL_PATH = BASE_DIR / "svc_trained_model.pkl"
+DATA_PATH = BASE_DIR / "sample-data.csv"
 
 with open(MODEL_PATH, "rb") as f:
     model = pickle.load(f)
+
+SAMPLE_PREVIEW = pd.read_csv(DATA_PATH).head(8).to_dict(orient="records")
 
 
 # Recreate original label encoders
@@ -136,7 +139,8 @@ def home():
         "index.html",
         prediction=None,
         encoded=None,
-        selected={}
+        selected={},
+        sample_rows=SAMPLE_PREVIEW
     )
 
 
@@ -158,7 +162,8 @@ def predict():
             "index.html",
             prediction=prediction,
             encoded=encoded.to_dict(orient="records")[0],
-            selected=request.form
+            selected=request.form,
+            sample_rows=SAMPLE_PREVIEW
         )
 
     except (KeyError, ValueError):
@@ -167,7 +172,8 @@ def predict():
             "index.html",
             prediction=None,
             error="Invalid or missing passenger details. Please select valid options for all 4 fields.",
-            selected=request.form
+            selected=request.form,
+            sample_rows=SAMPLE_PREVIEW
         ), 400
 
     except Exception:
@@ -178,7 +184,8 @@ def predict():
             "index.html",
             prediction=None,
             error="Prediction failed. Check the server logs.",
-            selected=request.form
+            selected=request.form,
+            sample_rows=SAMPLE_PREVIEW
         ), 500
 # JSON prediction API
 @app.route("/api/predict", methods=["POST"])
